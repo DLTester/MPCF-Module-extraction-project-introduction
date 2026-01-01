@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>点云侧算子（LiDAR Side） - MPCF 融合算子框架文档</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+        <link href="../css/overrides.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "\u70b9\u4e91\u4fa7\u7b97\u5b50\uff08LiDAR Side\uff09";
+        var mkdocs_page_input_path = "lidarside.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> MPCF 融合算子框架文档
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">文档首页</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../imageside/">图像侧算子（Image Side）</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">点云侧算子（LiDAR Side）</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#_1">本阶段包含的算子</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-rpnproposaloperator">1. RPNProposalOperator</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-roigenerationoperator">2. ROIGenerationOperator</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-lidar_roigridpoolingoperator">3. LiDAR_ROIGridPoolingOperator</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#_2">算子在整体流程中的位置</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#api">API 文档</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#rpnproposaloperator">RPNProposalOperator</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lidarside.operator.RPNProposalOperator">RPNProposalOperator</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lidarside.operator.RPNProposalOperator.rpn_generate_proposals">rpn_generate_proposals</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#roigenerationoperator">ROIGenerationOperator</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lidarside.operator.ROIGenerationOperator">ROIGenerationOperator</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lidarside.operator.ROIGenerationOperator.generate_rois">generate_rois</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#lidar_roigridpoolingoperator">LiDAR_ROIGridPoolingOperator</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lidarside.network.LiDAR_ROIGridPoolingOperator">LiDAR_ROIGridPoolingOperator</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling">LiDARROIGridPooling</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_1">结构说明（按顺序）</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_2">输入</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_3">输出</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_4">模块用途</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling.forward">forward</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../fusionside/">融合侧算子（Fusion Side）</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../framework/">MPCF 融合框架</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">MPCF 融合算子框架文档</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">点云侧算子（LiDAR Side）</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="lidar-side-roi">LiDAR Side（点云 / ROI 特征侧）<a class="headerlink" href="#lidar-side-roi" title="Permanent link">&para;</a></h1>
+<p>本阶段的作用是 <strong>从原始点云中提取 ROI 级 LiDAR 特征表示</strong>，<br />
+为后续与伪点云特征进行跨模态融合提供 <strong>几何一致、语义稳定的 3D 表征</strong>。</p>
+<p>LiDAR Side 负责完成从点云 → ROI → ROI 特征的完整流程，<br />
+是整个 MPCF 融合框架中的 <strong>几何主干分支</strong>。</p>
+<hr />
+<h2 id="_1">本阶段包含的算子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<h3 id="1-rpnproposaloperator">1. <strong>RPNProposalOperator</strong><a class="headerlink" href="#1-rpnproposaloperator" title="Permanent link">&para;</a></h3>
+<p>基于点云特征提取结果生成 <strong>3D 候选框（Proposals）</strong>，<br />
+用于后续 ROI 构建与精细特征提取。</p>
+<ul>
+<li>输入：点云特征  </li>
+<li>输出：3D proposals（候选框）</li>
+</ul>
+<hr />
+<h3 id="2-roigenerationoperator">2. <strong>ROIGenerationOperator</strong><a class="headerlink" href="#2-roigenerationoperator" title="Permanent link">&para;</a></h3>
+<p>将 RPN 输出的 proposals 组织为统一的 <strong>ROI 表示格式</strong>，<br />
+显式引入 batch 维度，作为后续 ROI Pooling 与跨模态对齐的标准输入。</p>
+<ul>
+<li>输入：3D proposals  </li>
+<li>输出：ROIs（batch-aware）</li>
+</ul>
+<hr />
+<h3 id="3-lidar_roigridpoolingoperator">3. <strong>LiDAR_ROIGridPoolingOperator</strong><a class="headerlink" href="#3-lidar_roigridpoolingoperator" title="Permanent link">&para;</a></h3>
+<p>在 3D ROIs 约束下，对点云特征执行 <strong>ROI Grid Pooling</strong>，<br />
+将不规则点云特征聚合为 <strong>规则的 ROI 特征网格表示</strong>。</p>
+<ul>
+<li>输入：点云特征 + ROIs  </li>
+<li>输出：ROI 级 LiDAR 特征张量  </li>
+</ul>
+<hr />
+<h2 id="_2">算子在整体流程中的位置<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>LiDAR Side 构成 MPCF 融合流程的 <strong>主干几何分支</strong>：</p>
+<ul>
+<li>提供可靠的 3D 空间结构信息  </li>
+<li>生成与伪点云分支严格对齐的 ROI 级特征  </li>
+<li>输出直接送入 Fusion Side 进行跨模态融合  </li>
+</ul>
+<hr />
+<h2 id="api">API 文档<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<h3 id="rpnproposaloperator">RPNProposalOperator<a class="headerlink" href="#rpnproposaloperator" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="lidarside.operator.RPNProposalOperator"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="lidarside.operator.RPNProposalOperator.rpn_generate_proposals" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">rpn_generate_proposals</span><span class="p">(</span><span class="n">box_preds</span><span class="p">,</span> <span class="n">cls_scores</span><span class="p">,</span> <span class="n">score_thresh</span><span class="p">,</span> <span class="n">nms_thresh</span><span class="p">,</span> <span class="n">max_num_proposals</span><span class="p">)</span></code>
+
+<a href="#lidarside.operator.RPNProposalOperator.rpn_generate_proposals" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>根据 RPN 阶段输出的 3D 边界框预测与分类得分生成候选提案（proposals），
+包括阈值筛选与非极大值抑制（NMS）操作，返回最终的 3D ROI 集合。</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>box_preds</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(N, 7)
+RPN 阶段预测的 3D 边界框参数，
+格式为 [x, y, z, dx, dy, dz, yaw]。</p>
+              </div>
+            </li>
+            <li>
+              <b><code>cls_scores</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(N,)
+每个候选框对应的分类置信度得分。</p>
+              </div>
+            </li>
+            <li>
+              <b><code>score_thresh</code></b>
+                  (<code>float</code>)
+              –
+              <div class="doc-md-description">
+                <p>float
+置信度阈值，小于该阈值的候选框将被过滤。</p>
+              </div>
+            </li>
+            <li>
+              <b><code>nms_thresh</code></b>
+                  (<code>float</code>)
+              –
+              <div class="doc-md-description">
+                <p>float
+NMS 阈值，用于抑制高度重叠的候选框。</p>
+              </div>
+            </li>
+            <li>
+              <b><code>max_num_proposals</code></b>
+                  (<code>int</code>)
+              –
+              <div class="doc-md-description">
+                <p>int
+最多保留的 proposal 数量。</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+<b><code>rois</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(M, 7)
+筛选后的 3D 候选框集合（ROIs），
+其中 M ≤ max_num_proposals。</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>lidarside\operator\RPNProposalOperator.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">library</span><span class="o">.</span><span class="n">custom_op</span><span class="p">(</span>
+    <span class="s2">&quot;mpcf_ops::rpn_generate_proposals&quot;</span><span class="p">,</span>
+    <span class="n">mutates_args</span><span class="o">=</span><span class="p">[]</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">rpn_generate_proposals</span><span class="p">(</span>
+    <span class="n">box_preds</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">cls_scores</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">score_thresh</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">nms_thresh</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">max_num_proposals</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    根据 RPN 阶段输出的 3D 边界框预测与分类得分生成候选提案（proposals），</span>
+<span class="sd">    包括阈值筛选与非极大值抑制（NMS）操作，返回最终的 3D ROI 集合。</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        box_preds: (N, 7)</span>
+<span class="sd">            RPN 阶段预测的 3D 边界框参数，</span>
+<span class="sd">            格式为 [x, y, z, dx, dy, dz, yaw]。</span>
+<span class="sd">        cls_scores: (N,)</span>
+<span class="sd">            每个候选框对应的分类置信度得分。</span>
+<span class="sd">        score_thresh: float</span>
+<span class="sd">            置信度阈值，小于该阈值的候选框将被过滤。</span>
+<span class="sd">        nms_thresh: float</span>
+<span class="sd">            NMS 阈值，用于抑制高度重叠的候选框。</span>
+<span class="sd">        max_num_proposals: int</span>
+<span class="sd">            最多保留的 proposal 数量。</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        rois: (M, 7)</span>
+<span class="sd">            筛选后的 3D 候选框集合（ROIs），</span>
+<span class="sd">            其中 M ≤ max_num_proposals。</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">assert</span> <span class="n">box_preds</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">box_preds</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span><span class="p">,</span> \
+        <span class="s2">&quot;box_preds must have shape (N, 7)&quot;</span>
+    <span class="k">assert</span> <span class="n">cls_scores</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">cls_scores</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">box_preds</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> \
+        <span class="s2">&quot;cls_scores must have shape (N,)&quot;</span>
+
+    <span class="c1"># ---------- 置信度阈值筛选 ----------</span>
+    <span class="n">score_mask</span> <span class="o">=</span> <span class="n">cls_scores</span> <span class="o">&gt;=</span> <span class="n">score_thresh</span>
+    <span class="n">box_preds</span> <span class="o">=</span> <span class="n">box_preds</span><span class="p">[</span><span class="n">score_mask</span><span class="p">]</span>
+    <span class="n">cls_scores</span> <span class="o">=</span> <span class="n">cls_scores</span><span class="p">[</span><span class="n">score_mask</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">box_preds</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">box_preds</span>
+
+    <span class="c1"># ---------- 按置信度排序 ----------</span>
+    <span class="n">scores_sorted</span><span class="p">,</span> <span class="n">indices</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">cls_scores</span><span class="p">,</span> <span class="n">descending</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">box_preds</span> <span class="o">=</span> <span class="n">box_preds</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span>
+
+    <span class="c1"># ---------- 简化版 3D NMS（基于 BEV IoU 占位实现） ----------</span>
+    <span class="n">keep_indices</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">suppressed</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">box_preds</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">box_preds</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">box_preds</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">suppressed</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+            <span class="k">continue</span>
+        <span class="n">keep_indices</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">keep_indices</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">max_num_proposals</span><span class="p">:</span>
+            <span class="k">break</span>
+
+        <span class="c1"># 这里只做占位式 NMS（工程中可替换为 CUDA / IoU 实现）</span>
+        <span class="n">suppressed</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="n">keep_indices</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">keep_indices</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">box_preds</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">rois</span> <span class="o">=</span> <span class="n">box_preds</span><span class="p">[</span><span class="n">keep_indices</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">rois</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><hr />
+<h3 id="roigenerationoperator">ROIGenerationOperator<a class="headerlink" href="#roigenerationoperator" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="lidarside.operator.ROIGenerationOperator"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="lidarside.operator.ROIGenerationOperator.generate_rois" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">generate_rois</span><span class="p">(</span><span class="n">proposals</span><span class="p">,</span> <span class="n">batch_indices</span><span class="p">)</span></code>
+
+<a href="#lidarside.operator.ROIGenerationOperator.generate_rois" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>根据 RPN 阶段生成的 3D proposals 构建 ROI 张量，
+将候选框组织为统一的 ROI 表示形式，供后续 ROI Pooling 使用。</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>proposals</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(N, 7)
+RPN 阶段输出的 3D 候选框集合，
+每个候选框格式为 [x, y, z, dx, dy, dz, yaw]。</p>
+              </div>
+            </li>
+            <li>
+              <b><code>batch_indices</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(N,)
+每个候选框对应的 batch 索引，用于多 batch 场景下的 ROI 归属。</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+<b><code>rois</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(N, 8)
+ROI 张量，格式为：
+[batch_idx, x, y, z, dx, dy, dz, yaw]。</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>lidarside\operator\ROIGenerationOperator.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">library</span><span class="o">.</span><span class="n">custom_op</span><span class="p">(</span>
+    <span class="s2">&quot;mpcf_ops::generate_rois&quot;</span><span class="p">,</span>
+    <span class="n">mutates_args</span><span class="o">=</span><span class="p">[]</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">generate_rois</span><span class="p">(</span>
+    <span class="n">proposals</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">batch_indices</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    根据 RPN 阶段生成的 3D proposals 构建 ROI 张量，</span>
+<span class="sd">    将候选框组织为统一的 ROI 表示形式，供后续 ROI Pooling 使用。</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        proposals: (N, 7)</span>
+<span class="sd">            RPN 阶段输出的 3D 候选框集合，</span>
+<span class="sd">            每个候选框格式为 [x, y, z, dx, dy, dz, yaw]。</span>
+<span class="sd">        batch_indices: (N,)</span>
+<span class="sd">            每个候选框对应的 batch 索引，用于多 batch 场景下的 ROI 归属。</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        rois: (N, 8)</span>
+<span class="sd">            ROI 张量，格式为：</span>
+<span class="sd">            [batch_idx, x, y, z, dx, dy, dz, yaw]。</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">assert</span> <span class="n">proposals</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">proposals</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span><span class="p">,</span> \
+        <span class="s2">&quot;proposals must have shape (N, 7)&quot;</span>
+    <span class="k">assert</span> <span class="n">batch_indices</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">batch_indices</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">proposals</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> \
+        <span class="s2">&quot;batch_indices must have shape (N,)&quot;</span>
+
+    <span class="n">batch_indices</span> <span class="o">=</span> <span class="n">batch_indices</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">proposals</span><span class="o">.</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">proposals</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+
+    <span class="c1"># ---------- 构建 ROI ----------</span>
+    <span class="n">rois</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">batch_indices</span><span class="p">,</span> <span class="n">proposals</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">rois</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><hr />
+<h3 id="lidar_roigridpoolingoperator">LiDAR_ROIGridPoolingOperator<a class="headerlink" href="#lidar_roigridpoolingoperator" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="lidarside.network.LiDAR_ROIGridPoolingOperator"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling" class="doc doc-heading">
+            <code>LiDARROIGridPooling</code>
+
+
+<a href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="torch.nn.Module">Module</span></code></p>
+
+
+        <p>LiDAR_ROIGridPooling 模块（MPCF 融合流程中的 ROI 级特征采样算子）。</p>
+<p>该模块基于 LiDAR 主干网络输出的 3D 稀疏特征与 RPN 生成的 ROIs，
+在每个 ROI 内构建规则的 3D 网格（Grid），并对网格采样点进行特征汇聚，
+从而将不规则的点云 / 稀疏特征转换为固定尺寸的 ROI 特征表示。</p>
+<p>本模块是 3D 两阶段检测框架（如 PV-RCNN、Voxel RCNN）中的关键组件，
+用于将 LiDAR 几何特征对齐到 ROI 局部坐标系中，为后续跨模态融合
+与检测头提供结构一致的输入特征。</p>
+<p>本模块属于 <strong>可学习算子</strong>，其输出特征维度与后续全连接层强相关，
+虽然采样本身不引入新的卷积权重，但在整体网络中作为独立层进行建模。</p>
+<hr />
+<h5 id="lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_1">结构说明（按顺序）<a class="headerlink" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_1" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>ROI Grid 构建</strong></li>
+<li>在每个 3D ROI 内生成固定分辨率的规则网格（G×G×G）。</li>
+<li><strong>局部坐标映射</strong></li>
+<li>将网格点从 ROI 局部坐标系映射回全局坐标系。</li>
+<li><strong>特征采样 / 聚合</strong></li>
+<li>在 LiDAR 稀疏特征上对网格点进行特征采样与汇聚。</li>
+<li><strong>ROI 特征整形</strong></li>
+<li>将采样得到的特征组织为固定尺寸的 ROI 特征张量。</li>
+</ol>
+<hr />
+<h5 id="lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_2">输入<a class="headerlink" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_2" title="Permanent link">&para;</a></h5>
+<p>Args:
+    rois (torch.Tensor):
+        ROI 张量，shape 为 <strong>(B, N, 8)</strong>，
+        格式为 [batch_idx, x, y, z, dx, dy, dz, yaw]。
+    sparse_features (dict):
+        LiDAR 主干网络输出的多尺度 3D 特征字典，
+        每个值对应一个尺度下的稀疏特征表示。</p>
+<hr />
+<h5 id="lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_3">输出<a class="headerlink" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_3" title="Permanent link">&para;</a></h5>
+<p>Returns:
+    torch.Tensor:
+        LiDAR ROI 特征张量，shape 为 <strong>(B, N, G³, C)</strong>，
+        其中：
+        - G：ROI Grid 分辨率
+        - C：LiDAR 特征通道数</p>
+<hr />
+<h5 id="lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_4">模块用途<a class="headerlink" href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling--_4" title="Permanent link">&para;</a></h5>
+<ul>
+<li>将 LiDAR 稀疏 3D 特征对齐到 ROI 局部区域</li>
+<li>为跨模态融合阶段提供固定结构的 ROI 特征输入</li>
+<li>作为 MPCF 融合流程中 LiDAR 分支的关键算子</li>
+</ul>
+
+              <details class="quote">
+                <summary>Source code in <code>lidarside\network\LiDAR_ROIGridPoolingOperator.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">  5</span>
+<span class="normal">  6</span>
+<span class="normal">  7</span>
+<span class="normal">  8</span>
+<span class="normal">  9</span>
+<span class="normal"> 10</span>
+<span class="normal"> 11</span>
+<span class="normal"> 12</span>
+<span class="normal"> 13</span>
+<span class="normal"> 14</span>
+<span class="normal"> 15</span>
+<span class="normal"> 16</span>
+<span class="normal"> 17</span>
+<span class="normal"> 18</span>
+<span class="normal"> 19</span>
+<span class="normal"> 20</span>
+<span class="normal"> 21</span>
+<span class="normal"> 22</span>
+<span class="normal"> 23</span>
+<span class="normal"> 24</span>
+<span class="normal"> 25</span>
+<span class="normal"> 26</span>
+<span class="normal"> 27</span>
+<span class="normal"> 28</span>
+<span class="normal"> 29</span>
+<span class="normal"> 30</span>
+<span class="normal"> 31</span>
+<span class="normal"> 32</span>
+<span class="normal"> 33</span>
+<span class="normal"> 34</span>
+<span class="normal"> 35</span>
+<span class="normal"> 36</span>
+<span class="normal"> 37</span>
+<span class="normal"> 38</span>
+<span class="normal"> 39</span>
+<span class="normal"> 40</span>
+<span class="normal"> 41</span>
+<span class="normal"> 42</span>
+<span class="normal"> 43</span>
+<span class="normal"> 44</span>
+<span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LiDARROIGridPooling</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    LiDAR_ROIGridPooling 模块（MPCF 融合流程中的 ROI 级特征采样算子）。</span>
+
+<span class="sd">    该模块基于 LiDAR 主干网络输出的 3D 稀疏特征与 RPN 生成的 ROIs，</span>
+<span class="sd">    在每个 ROI 内构建规则的 3D 网格（Grid），并对网格采样点进行特征汇聚，</span>
+<span class="sd">    从而将不规则的点云 / 稀疏特征转换为固定尺寸的 ROI 特征表示。</span>
+
+<span class="sd">    本模块是 3D 两阶段检测框架（如 PV-RCNN、Voxel RCNN）中的关键组件，</span>
+<span class="sd">    用于将 LiDAR 几何特征对齐到 ROI 局部坐标系中，为后续跨模态融合</span>
+<span class="sd">    与检测头提供结构一致的输入特征。</span>
+
+<span class="sd">    本模块属于 **可学习算子**，其输出特征维度与后续全连接层强相关，</span>
+<span class="sd">    虽然采样本身不引入新的卷积权重，但在整体网络中作为独立层进行建模。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 结构说明（按顺序）</span>
+<span class="sd">    1. **ROI Grid 构建**</span>
+<span class="sd">       - 在每个 3D ROI 内生成固定分辨率的规则网格（G×G×G）。</span>
+<span class="sd">    2. **局部坐标映射**</span>
+<span class="sd">       - 将网格点从 ROI 局部坐标系映射回全局坐标系。</span>
+<span class="sd">    3. **特征采样 / 聚合**</span>
+<span class="sd">       - 在 LiDAR 稀疏特征上对网格点进行特征采样与汇聚。</span>
+<span class="sd">    4. **ROI 特征整形**</span>
+<span class="sd">       - 将采样得到的特征组织为固定尺寸的 ROI 特征张量。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输入</span>
+<span class="sd">    Args:</span>
+<span class="sd">        rois (torch.Tensor):</span>
+<span class="sd">            ROI 张量，shape 为 **(B, N, 8)**，</span>
+<span class="sd">            格式为 [batch_idx, x, y, z, dx, dy, dz, yaw]。</span>
+<span class="sd">        sparse_features (dict):</span>
+<span class="sd">            LiDAR 主干网络输出的多尺度 3D 特征字典，</span>
+<span class="sd">            每个值对应一个尺度下的稀疏特征表示。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输出</span>
+<span class="sd">    Returns:</span>
+<span class="sd">        torch.Tensor:</span>
+<span class="sd">            LiDAR ROI 特征张量，shape 为 **(B, N, G³, C)**，</span>
+<span class="sd">            其中：</span>
+<span class="sd">            - G：ROI Grid 分辨率</span>
+<span class="sd">            - C：LiDAR 特征通道数</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 模块用途</span>
+<span class="sd">    - 将 LiDAR 稀疏 3D 特征对齐到 ROI 局部区域</span>
+<span class="sd">    - 为跨模态融合阶段提供固定结构的 ROI 特征输入</span>
+<span class="sd">    - 作为 MPCF 融合流程中 LiDAR 分支的关键算子</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">in_channels</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">in_channels</span> <span class="o">=</span> <span class="n">in_channels</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rois</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>          <span class="c1"># (B, M, 8) [batch_idx, x,y,z, dx,dy,dz, yaw]</span>
+        <span class="n">points_xyz</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>    <span class="c1"># (N, 3)</span>
+        <span class="n">points_feat</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>    <span class="c1"># (N, C)</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Returns:</span>
+<span class="sd">            roi_features: (B, M, C)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">assert</span> <span class="n">rois</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">rois</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+        <span class="k">assert</span> <span class="n">points_xyz</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">points_xyz</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+        <span class="k">assert</span> <span class="n">points_feat</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">points_feat</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_channels</span>
+
+        <span class="n">B</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">rois</span><span class="o">.</span><span class="n">shape</span>
+        <span class="n">C</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_channels</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="n">points_xyz</span><span class="o">.</span><span class="n">device</span>
+
+        <span class="n">roi_features</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">B</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">C</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">points_feat</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">B</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="p">):</span>
+                <span class="n">roi</span> <span class="o">=</span> <span class="n">rois</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">m</span><span class="p">]</span>
+                <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">cz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span>
+                <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">dz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span>
+
+                <span class="n">x_min</span><span class="p">,</span> <span class="n">x_max</span> <span class="o">=</span> <span class="n">cx</span> <span class="o">-</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cx</span> <span class="o">+</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">y_min</span><span class="p">,</span> <span class="n">y_max</span> <span class="o">=</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">z_min</span><span class="p">,</span> <span class="n">z_max</span> <span class="o">=</span> <span class="n">cz</span> <span class="o">-</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cz</span> <span class="o">+</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span>
+
+                <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">x_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">x_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                    <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">y_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">y_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                    <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">z_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">z_max</span><span class="p">)</span>
+                <span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">mask</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+                    <span class="n">roi_features</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">points_feat</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">roi_features</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling.forward" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">forward</span><span class="p">(</span><span class="n">rois</span><span class="p">,</span> <span class="n">points_xyz</span><span class="p">,</span> <span class="n">points_feat</span><span class="p">)</span></code>
+
+<a href="#lidarside.network.LiDAR_ROIGridPoolingOperator.LiDARROIGridPooling.forward" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+<b><code>roi_features</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(B, M, C)</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>lidarside\network\LiDAR_ROIGridPoolingOperator.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">rois</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>          <span class="c1"># (B, M, 8) [batch_idx, x,y,z, dx,dy,dz, yaw]</span>
+    <span class="n">points_xyz</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>    <span class="c1"># (N, 3)</span>
+    <span class="n">points_feat</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>    <span class="c1"># (N, C)</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Returns:</span>
+<span class="sd">        roi_features: (B, M, C)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">assert</span> <span class="n">rois</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">rois</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+    <span class="k">assert</span> <span class="n">points_xyz</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">points_xyz</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+    <span class="k">assert</span> <span class="n">points_feat</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">points_feat</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_channels</span>
+
+    <span class="n">B</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">rois</span><span class="o">.</span><span class="n">shape</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">in_channels</span>
+    <span class="n">device</span> <span class="o">=</span> <span class="n">points_xyz</span><span class="o">.</span><span class="n">device</span>
+
+    <span class="n">roi_features</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">B</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">C</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">points_feat</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">B</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="p">):</span>
+            <span class="n">roi</span> <span class="o">=</span> <span class="n">rois</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">m</span><span class="p">]</span>
+            <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">cz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span>
+            <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">dz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span>
+
+            <span class="n">x_min</span><span class="p">,</span> <span class="n">x_max</span> <span class="o">=</span> <span class="n">cx</span> <span class="o">-</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cx</span> <span class="o">+</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">y_min</span><span class="p">,</span> <span class="n">y_max</span> <span class="o">=</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">z_min</span><span class="p">,</span> <span class="n">z_max</span> <span class="o">=</span> <span class="n">cz</span> <span class="o">-</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cz</span> <span class="o">+</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span>
+
+            <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">x_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">x_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">y_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">y_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">z_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">points_xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">z_max</span><span class="p">)</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">mask</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+                <span class="n">roi_features</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">points_feat</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">roi_features</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../imageside/" class="btn btn-neutral float-left" title="图像侧算子（Image Side）"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../fusionside/" class="btn btn-neutral float-right" title="融合侧算子（Fusion Side）">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../imageside/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../fusionside/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

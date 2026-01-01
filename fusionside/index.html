@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>融合侧算子（Fusion Side） - MPCF 融合算子框架文档</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+        <link href="../css/overrides.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "\u878d\u5408\u4fa7\u7b97\u5b50\uff08Fusion Side\uff09";
+        var mkdocs_page_input_path = "fusionside.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> MPCF 融合算子框架文档
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">文档首页</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../imageside/">图像侧算子（Image Side）</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../lidarside/">点云侧算子（LiDAR Side）</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">融合侧算子（Fusion Side）</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#_1">本阶段包含的算子 / 网络</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-tamtranslation-attention-module">1. TAM（Translation Attention Module）</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-ramroi-attention-module">2. RAM（ROI Attention Module）</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-roi_feature_concat">3. roi_feature_concat</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#4-roifeaturefusionfclayer">4. ROIFeatureFusionFCLayer</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#_2">算子在整体流程中的位置</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#api">API 文档</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#tam">TAM</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.network.TAM">TAM</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.network.TAM.TranslationAlignmentLayer">TranslationAlignmentLayer</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.TAM.TranslationAlignmentLayer--_1">结构说明（按顺序）</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.TAM.TranslationAlignmentLayer--_2">输入</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.TAM.TranslationAlignmentLayer--_3">输出</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.TAM.TranslationAlignmentLayer--_4">模块用途</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.TAM.TranslationAlignmentLayer.forward">forward</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#ram">RAM</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.network.RAM">RAM</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.network.RAM.ROIAttentionLayer">ROIAttentionLayer</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.RAM.ROIAttentionLayer--_1">结构说明（按顺序）</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.RAM.ROIAttentionLayer--_2">输入</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.RAM.ROIAttentionLayer--_3">输出</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.RAM.ROIAttentionLayer--_4">模块用途</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.RAM.ROIAttentionLayer.forward">forward</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#roi_feature_concat">roi_feature_concat</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.operator.roi_feature_concat">roi_feature_concat</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.operator.roi_feature_concat.roi_feature_concat">roi_feature_concat</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#roifeaturefusionfclayer">ROIFeatureFusionFCLayer</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.network.ROIFeatureFusionFCLayer">ROIFeatureFusionFCLayer</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer">ROIFeatureFusionFCLayer</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_1">结构说明（按顺序）</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_2">输入</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_3">输出</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_4">模块用途</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer.forward">forward</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../framework/">MPCF 融合框架</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">MPCF 融合算子框架文档</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">融合侧算子（Fusion Side）</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="fusion-side">Fusion Side（跨模态融合侧）<a class="headerlink" href="#fusion-side" title="Permanent link">&para;</a></h1>
+<p>本阶段的作用是 <strong>对来自 LiDAR 分支与 Image / Pseudo 分支的 ROI 特征进行跨模态融合</strong>，<br />
+在保持几何一致性的前提下，显式建模不同模态特征之间的互补关系，<br />
+最终生成 <strong>融合后的 ROI 表征</strong>，供后续检测头或任务模块使用。</p>
+<p>Fusion Side 是 MPCF 框架中 <strong>模态交互的核心阶段</strong>。</p>
+<hr />
+<h2 id="_1">本阶段包含的算子 / 网络<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<h3 id="1-tamtranslation-attention-module">1. <strong>TAM（Translation Attention Module）</strong><a class="headerlink" href="#1-tamtranslation-attention-module" title="Permanent link">&para;</a></h3>
+<p>通过引入平移感知的注意力机制，<br />
+对 ROI 特征进行 <strong>空间位置相关性的自适应建模</strong>，<br />
+增强特征对目标几何位置变化的鲁棒性。</p>
+<ul>
+<li>输入：ROI 特征  </li>
+<li>输出：增强后的 ROI 特征  </li>
+</ul>
+<hr />
+<h3 id="2-ramroi-attention-module">2. <strong>RAM（ROI Attention Module）</strong><a class="headerlink" href="#2-ramroi-attention-module" title="Permanent link">&para;</a></h3>
+<p>在 ROI 级别执行注意力建模，<br />
+通过学习不同 ROI 特征之间的权重关系，<br />
+突出对最终检测更有贡献的区域特征。</p>
+<ul>
+<li>输入：ROI 特征  </li>
+<li>输出：ROI 加权后的特征表示  </li>
+</ul>
+<hr />
+<h3 id="3-roi_feature_concat">3. <strong>roi_feature_concat</strong><a class="headerlink" href="#3-roi_feature_concat" title="Permanent link">&para;</a></h3>
+<p>将来自不同模态（LiDAR / Pseudo）的 ROI 特征<br />
+在通道维度进行拼接，<br />
+形成统一的 <strong>跨模态融合特征张量</strong>。</p>
+<ul>
+<li>输入：LiDAR ROI 特征 + Pseudo ROI 特征  </li>
+<li>输出：拼接后的融合特征  </li>
+</ul>
+<hr />
+<h3 id="4-roifeaturefusionfclayer">4. <strong>ROIFeatureFusionFCLayer</strong><a class="headerlink" href="#4-roifeaturefusionfclayer" title="Permanent link">&para;</a></h3>
+<p>对拼接后的融合特征执行 <strong>全连接映射</strong>，<br />
+完成最终的跨模态特征压缩与语义整合。</p>
+<ul>
+<li>输入：融合 ROI 特征  </li>
+<li>输出：最终融合特征  </li>
+</ul>
+<hr />
+<h2 id="_2">算子在整体流程中的位置<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>Fusion Side 位于 MPCF 融合流程的末端：</p>
+<ul>
+<li>接收来自 LiDAR Side 与 Image Side 的 ROI 特征  </li>
+<li>通过注意力机制与特征拼接完成跨模态信息融合  </li>
+<li>输出统一的 ROI 级融合表示  </li>
+</ul>
+<hr />
+<h2 id="api">API 文档<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<h3 id="tam">TAM<a class="headerlink" href="#tam" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="fusionside.network.TAM"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="fusionside.network.TAM.TranslationAlignmentLayer" class="doc doc-heading">
+            <code>TranslationAlignmentLayer</code>
+
+
+<a href="#fusionside.network.TAM.TranslationAlignmentLayer" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="torch.nn.Module">Module</span></code></p>
+
+
+        <p>Translation Alignment Module（TAM，平移对齐算子）。</p>
+<p>该模块用于在 ROI 级别对 LiDAR 特征与伪点云特征进行跨模态对齐，
+通过对两种模态 ROI 特征的联合建模，学习其在空间分布和特征表达
+上的平移偏差，从而缓解跨模态特征不一致问题。</p>
+<p>本模块通过可学习的线性映射与门控机制，对两路特征进行对称的
+校正调整，使其在进入后续注意力与融合算子之前具有更一致的表示。</p>
+<p>本模块属于 <strong>可学习算子</strong>，其参数在训练过程中根据监督信号更新。</p>
+<hr />
+<h5 id="fusionside.network.TAM.TranslationAlignmentLayer--_1">结构说明（按顺序）<a class="headerlink" href="#fusionside.network.TAM.TranslationAlignmentLayer--_1" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>特征拼接（Concat）</strong></li>
+<li>将 LiDAR ROI 特征与 Pseudo ROI 特征在通道维度进行拼接，
+     构建跨模态联合特征表示。</li>
+<li><strong>Linear 映射（2C → C）</strong></li>
+<li>对拼接后的联合特征进行线性映射，学习跨模态的平移校正量。</li>
+<li><strong>Sigmoid 门控</strong></li>
+<li>对校正量进行归一化约束，防止对齐偏移过大。</li>
+<li><strong>对称特征校正</strong></li>
+<li>对 LiDAR 特征进行正向校正，对 Pseudo 特征进行反向校正，
+     实现 ROI 级的跨模态对齐。</li>
+</ol>
+<hr />
+<h5 id="fusionside.network.TAM.TranslationAlignmentLayer--_2">输入<a class="headerlink" href="#fusionside.network.TAM.TranslationAlignmentLayer--_2" title="Permanent link">&para;</a></h5>
+<p>Args:
+    F_lidar_roi (torch.Tensor):
+        LiDAR ROI 特征张量，shape 为 <strong>(B, N, C)</strong>
+        - B：batch size
+        - N：ROI 数量
+        - C：ROI 特征维度
+    F_pseudo_roi (torch.Tensor):
+        Pseudo ROI 特征张量，shape 为 <strong>(B, N, C)</strong></p>
+<hr />
+<h5 id="fusionside.network.TAM.TranslationAlignmentLayer--_3">输出<a class="headerlink" href="#fusionside.network.TAM.TranslationAlignmentLayer--_3" title="Permanent link">&para;</a></h5>
+<p>Returns:
+    Tuple[torch.Tensor, torch.Tensor]:
+        - F_lidar_aligned：对齐后的 LiDAR ROI 特征，shape 为 <strong>(B, N, C)</strong>
+        - F_pseudo_aligned：对齐后的 Pseudo ROI 特征，shape 为 <strong>(B, N, C)</strong></p>
+<hr />
+<h5 id="fusionside.network.TAM.TranslationAlignmentLayer--_4">模块用途<a class="headerlink" href="#fusionside.network.TAM.TranslationAlignmentLayer--_4" title="Permanent link">&para;</a></h5>
+<ul>
+<li>在 ROI 级别缓解 LiDAR 与伪点云特征之间的空间与分布不一致问题</li>
+<li>为后续 ROI 注意力算子（RAM）提供对齐后的跨模态特征输入</li>
+<li>属于 RA-Fusion 阶段中的 <strong>平移对齐核心算子</strong></li>
+</ul>
+
+              <details class="quote">
+                <summary>Source code in <code>fusionside\network\TAM.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TranslationAlignmentLayer</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Translation Alignment Module（TAM，平移对齐算子）。</span>
+
+<span class="sd">    该模块用于在 ROI 级别对 LiDAR 特征与伪点云特征进行跨模态对齐，</span>
+<span class="sd">    通过对两种模态 ROI 特征的联合建模，学习其在空间分布和特征表达</span>
+<span class="sd">    上的平移偏差，从而缓解跨模态特征不一致问题。</span>
+
+<span class="sd">    本模块通过可学习的线性映射与门控机制，对两路特征进行对称的</span>
+<span class="sd">    校正调整，使其在进入后续注意力与融合算子之前具有更一致的表示。</span>
+
+<span class="sd">    本模块属于 **可学习算子**，其参数在训练过程中根据监督信号更新。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 结构说明（按顺序）</span>
+<span class="sd">    1. **特征拼接（Concat）**</span>
+<span class="sd">       - 将 LiDAR ROI 特征与 Pseudo ROI 特征在通道维度进行拼接，</span>
+<span class="sd">         构建跨模态联合特征表示。</span>
+<span class="sd">    2. **Linear 映射（2C → C）**</span>
+<span class="sd">       - 对拼接后的联合特征进行线性映射，学习跨模态的平移校正量。</span>
+<span class="sd">    3. **Sigmoid 门控**</span>
+<span class="sd">       - 对校正量进行归一化约束，防止对齐偏移过大。</span>
+<span class="sd">    4. **对称特征校正**</span>
+<span class="sd">       - 对 LiDAR 特征进行正向校正，对 Pseudo 特征进行反向校正，</span>
+<span class="sd">         实现 ROI 级的跨模态对齐。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输入</span>
+<span class="sd">    Args:</span>
+<span class="sd">        F_lidar_roi (torch.Tensor):</span>
+<span class="sd">            LiDAR ROI 特征张量，shape 为 **(B, N, C)**</span>
+<span class="sd">            - B：batch size</span>
+<span class="sd">            - N：ROI 数量</span>
+<span class="sd">            - C：ROI 特征维度</span>
+<span class="sd">        F_pseudo_roi (torch.Tensor):</span>
+<span class="sd">            Pseudo ROI 特征张量，shape 为 **(B, N, C)**</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输出</span>
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple[torch.Tensor, torch.Tensor]:</span>
+<span class="sd">            - F_lidar_aligned：对齐后的 LiDAR ROI 特征，shape 为 **(B, N, C)**</span>
+<span class="sd">            - F_pseudo_aligned：对齐后的 Pseudo ROI 特征，shape 为 **(B, N, C)**</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 模块用途</span>
+<span class="sd">    - 在 ROI 级别缓解 LiDAR 与伪点云特征之间的空间与分布不一致问题</span>
+<span class="sd">    - 为后续 ROI 注意力算子（RAM）提供对齐后的跨模态特征输入</span>
+<span class="sd">    - 属于 RA-Fusion 阶段中的 **平移对齐核心算子**</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">feat_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">align_fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">feat_dim</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="n">feat_dim</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gate</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">F_lidar_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+        <span class="n">F_pseudo_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Args:</span>
+<span class="sd">            F_lidar_roi (torch.Tensor): (B, N, C)</span>
+<span class="sd">            F_pseudo_roi (torch.Tensor): (B, N, C)</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            F_lidar_aligned (torch.Tensor): (B, N, C)</span>
+<span class="sd">            F_pseudo_aligned (torch.Tensor): (B, N, C)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="c1"># 跨模态特征拼接</span>
+        <span class="n">fused_feat</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">F_lidar_roi</span><span class="p">,</span> <span class="n">F_pseudo_roi</span><span class="p">],</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span>
+        <span class="p">)</span>  <span class="c1"># (B, N, 2C)</span>
+
+        <span class="c1"># 学习平移对齐偏移量</span>
+        <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">align_fc</span><span class="p">(</span><span class="n">fused_feat</span><span class="p">)</span>  <span class="c1"># (B, N, C)</span>
+        <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+
+        <span class="c1"># 对称对齐校正</span>
+        <span class="n">F_lidar_aligned</span> <span class="o">=</span> <span class="n">F_lidar_roi</span> <span class="o">+</span> <span class="n">offset</span>
+        <span class="n">F_pseudo_aligned</span> <span class="o">=</span> <span class="n">F_pseudo_roi</span> <span class="o">-</span> <span class="n">offset</span>
+
+        <span class="k">return</span> <span class="n">F_lidar_aligned</span><span class="p">,</span> <span class="n">F_pseudo_aligned</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fusionside.network.TAM.TranslationAlignmentLayer.forward" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">forward</span><span class="p">(</span><span class="n">F_lidar_roi</span><span class="p">,</span> <span class="n">F_pseudo_roi</span><span class="p">)</span></code>
+
+<a href="#fusionside.network.TAM.TranslationAlignmentLayer.forward" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>F_lidar_roi</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>F_pseudo_roi</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+<b><code>F_lidar_aligned</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+            <li>
+<b><code>F_pseudo_aligned</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>fusionside\network\TAM.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">F_lidar_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">F_pseudo_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Args:</span>
+<span class="sd">        F_lidar_roi (torch.Tensor): (B, N, C)</span>
+<span class="sd">        F_pseudo_roi (torch.Tensor): (B, N, C)</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        F_lidar_aligned (torch.Tensor): (B, N, C)</span>
+<span class="sd">        F_pseudo_aligned (torch.Tensor): (B, N, C)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># 跨模态特征拼接</span>
+    <span class="n">fused_feat</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">F_lidar_roi</span><span class="p">,</span> <span class="n">F_pseudo_roi</span><span class="p">],</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span>
+    <span class="p">)</span>  <span class="c1"># (B, N, 2C)</span>
+
+    <span class="c1"># 学习平移对齐偏移量</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">align_fc</span><span class="p">(</span><span class="n">fused_feat</span><span class="p">)</span>  <span class="c1"># (B, N, C)</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+
+    <span class="c1"># 对称对齐校正</span>
+    <span class="n">F_lidar_aligned</span> <span class="o">=</span> <span class="n">F_lidar_roi</span> <span class="o">+</span> <span class="n">offset</span>
+    <span class="n">F_pseudo_aligned</span> <span class="o">=</span> <span class="n">F_pseudo_roi</span> <span class="o">-</span> <span class="n">offset</span>
+
+    <span class="k">return</span> <span class="n">F_lidar_aligned</span><span class="p">,</span> <span class="n">F_pseudo_aligned</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><hr />
+<h3 id="ram">RAM<a class="headerlink" href="#ram" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="fusionside.network.RAM"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="fusionside.network.RAM.ROIAttentionLayer" class="doc doc-heading">
+            <code>ROIAttentionLayer</code>
+
+
+<a href="#fusionside.network.RAM.ROIAttentionLayer" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="torch.nn.Module">Module</span></code></p>
+
+
+        <p>ROI Attention Module（RAM，ROI 注意力算子）。</p>
+<p>该模块用于在 ROI 级别对跨模态特征进行重要性建模，通过可学习的
+注意力机制，为不同 ROI 以及不同模态分配自适应权重，从而突出
+可靠特征并抑制噪声或不可信的 ROI 表达。</p>
+<p>RAM 接收已经完成空间对齐的 LiDAR 与伪点云 ROI 特征作为输入，
+在 ROI 维度上学习其相对重要性，为后续特征融合提供加权后的输入。</p>
+<p>本模块属于 <strong>可学习算子</strong>，其参数在训练过程中根据监督信号更新。</p>
+<hr />
+<h5 id="fusionside.network.RAM.ROIAttentionLayer--_1">结构说明（按顺序）<a class="headerlink" href="#fusionside.network.RAM.ROIAttentionLayer--_1" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>特征拼接（Concat）</strong></li>
+<li>将对齐后的 LiDAR ROI 特征与 Pseudo ROI 特征在通道维拼接，
+     构建 ROI 级跨模态联合表示。</li>
+<li><strong>Linear 映射（2C → C）</strong></li>
+<li>对联合特征进行线性变换，提取 ROI 级语义表示。</li>
+<li><strong>Sigmoid 注意力生成</strong></li>
+<li>生成取值范围在 [0, 1] 的 ROI 注意力权重。</li>
+<li><strong>特征加权</strong></li>
+<li>使用注意力权重对两路模态特征进行逐 ROI 加权，
+     强化重要 ROI，抑制不可靠 ROI。</li>
+</ol>
+<hr />
+<h5 id="fusionside.network.RAM.ROIAttentionLayer--_2">输入<a class="headerlink" href="#fusionside.network.RAM.ROIAttentionLayer--_2" title="Permanent link">&para;</a></h5>
+<p>Args:
+    F_lidar_roi (torch.Tensor):
+        对齐后的 LiDAR ROI 特征张量，shape 为 <strong>(B, N, C)</strong>
+        - B：batch size
+        - N：ROI 数量
+        - C：ROI 特征维度
+    F_pseudo_roi (torch.Tensor):
+        对齐后的 Pseudo ROI 特征张量，shape 为 <strong>(B, N, C)</strong></p>
+<hr />
+<h5 id="fusionside.network.RAM.ROIAttentionLayer--_3">输出<a class="headerlink" href="#fusionside.network.RAM.ROIAttentionLayer--_3" title="Permanent link">&para;</a></h5>
+<p>Returns:
+    Tuple[torch.Tensor, torch.Tensor]:
+        - F_lidar_weighted：加权后的 LiDAR ROI 特征，shape 为 <strong>(B, N, C)</strong>
+        - F_pseudo_weighted：加权后的 Pseudo ROI 特征，shape 为 <strong>(B, N, C)</strong></p>
+<hr />
+<h5 id="fusionside.network.RAM.ROIAttentionLayer--_4">模块用途<a class="headerlink" href="#fusionside.network.RAM.ROIAttentionLayer--_4" title="Permanent link">&para;</a></h5>
+<ul>
+<li>在 ROI 级别建模跨模态特征的重要性权重</li>
+<li>抑制噪声 ROI，对高置信度 ROI 进行特征增强</li>
+<li>为后续特征拼接与融合算子提供加权后的输入</li>
+<li>属于 RA-Fusion 阶段中的 <strong>ROI 注意力核心算子</strong></li>
+</ul>
+
+              <details class="quote">
+                <summary>Source code in <code>fusionside\network\RAM.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ROIAttentionLayer</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    ROI Attention Module（RAM，ROI 注意力算子）。</span>
+
+<span class="sd">    该模块用于在 ROI 级别对跨模态特征进行重要性建模，通过可学习的</span>
+<span class="sd">    注意力机制，为不同 ROI 以及不同模态分配自适应权重，从而突出</span>
+<span class="sd">    可靠特征并抑制噪声或不可信的 ROI 表达。</span>
+
+<span class="sd">    RAM 接收已经完成空间对齐的 LiDAR 与伪点云 ROI 特征作为输入，</span>
+<span class="sd">    在 ROI 维度上学习其相对重要性，为后续特征融合提供加权后的输入。</span>
+
+<span class="sd">    本模块属于 **可学习算子**，其参数在训练过程中根据监督信号更新。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 结构说明（按顺序）</span>
+<span class="sd">    1. **特征拼接（Concat）**</span>
+<span class="sd">       - 将对齐后的 LiDAR ROI 特征与 Pseudo ROI 特征在通道维拼接，</span>
+<span class="sd">         构建 ROI 级跨模态联合表示。</span>
+<span class="sd">    2. **Linear 映射（2C → C）**</span>
+<span class="sd">       - 对联合特征进行线性变换，提取 ROI 级语义表示。</span>
+<span class="sd">    3. **Sigmoid 注意力生成**</span>
+<span class="sd">       - 生成取值范围在 [0, 1] 的 ROI 注意力权重。</span>
+<span class="sd">    4. **特征加权**</span>
+<span class="sd">       - 使用注意力权重对两路模态特征进行逐 ROI 加权，</span>
+<span class="sd">         强化重要 ROI，抑制不可靠 ROI。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输入</span>
+<span class="sd">    Args:</span>
+<span class="sd">        F_lidar_roi (torch.Tensor):</span>
+<span class="sd">            对齐后的 LiDAR ROI 特征张量，shape 为 **(B, N, C)**</span>
+<span class="sd">            - B：batch size</span>
+<span class="sd">            - N：ROI 数量</span>
+<span class="sd">            - C：ROI 特征维度</span>
+<span class="sd">        F_pseudo_roi (torch.Tensor):</span>
+<span class="sd">            对齐后的 Pseudo ROI 特征张量，shape 为 **(B, N, C)**</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输出</span>
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple[torch.Tensor, torch.Tensor]:</span>
+<span class="sd">            - F_lidar_weighted：加权后的 LiDAR ROI 特征，shape 为 **(B, N, C)**</span>
+<span class="sd">            - F_pseudo_weighted：加权后的 Pseudo ROI 特征，shape 为 **(B, N, C)**</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 模块用途</span>
+<span class="sd">    - 在 ROI 级别建模跨模态特征的重要性权重</span>
+<span class="sd">    - 抑制噪声 ROI，对高置信度 ROI 进行特征增强</span>
+<span class="sd">    - 为后续特征拼接与融合算子提供加权后的输入</span>
+<span class="sd">    - 属于 RA-Fusion 阶段中的 **ROI 注意力核心算子**</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">feat_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">attention_fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">feat_dim</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="n">feat_dim</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gate</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">F_lidar_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+        <span class="n">F_pseudo_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Args:</span>
+<span class="sd">            F_lidar_roi (torch.Tensor): (B, N, C)</span>
+<span class="sd">            F_pseudo_roi (torch.Tensor): (B, N, C)</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            F_lidar_weighted (torch.Tensor): (B, N, C)</span>
+<span class="sd">            F_pseudo_weighted (torch.Tensor): (B, N, C)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="c1"># 跨模态 ROI 特征拼接</span>
+        <span class="n">fused_feat</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">F_lidar_roi</span><span class="p">,</span> <span class="n">F_pseudo_roi</span><span class="p">],</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span>
+        <span class="p">)</span>  <span class="c1"># (B, N, 2C)</span>
+
+        <span class="c1"># 生成 ROI 注意力权重</span>
+        <span class="n">attn_weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attention_fc</span><span class="p">(</span><span class="n">fused_feat</span><span class="p">)</span>  <span class="c1"># (B, N, C)</span>
+        <span class="n">attn_weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="p">(</span><span class="n">attn_weight</span><span class="p">)</span>
+
+        <span class="c1"># ROI 级特征加权</span>
+        <span class="n">F_lidar_weighted</span> <span class="o">=</span> <span class="n">F_lidar_roi</span> <span class="o">*</span> <span class="n">attn_weight</span>
+        <span class="n">F_pseudo_weighted</span> <span class="o">=</span> <span class="n">F_pseudo_roi</span> <span class="o">*</span> <span class="n">attn_weight</span>
+
+        <span class="k">return</span> <span class="n">F_lidar_weighted</span><span class="p">,</span> <span class="n">F_pseudo_weighted</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fusionside.network.RAM.ROIAttentionLayer.forward" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">forward</span><span class="p">(</span><span class="n">F_lidar_roi</span><span class="p">,</span> <span class="n">F_pseudo_roi</span><span class="p">)</span></code>
+
+<a href="#fusionside.network.RAM.ROIAttentionLayer.forward" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>F_lidar_roi</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+            <li>
+              <b><code>F_pseudo_roi</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+<b><code>F_lidar_weighted</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+            <li>
+<b><code>F_pseudo_weighted</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(B, N, C)</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>fusionside\network\RAM.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">F_lidar_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">F_pseudo_roi</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Args:</span>
+<span class="sd">        F_lidar_roi (torch.Tensor): (B, N, C)</span>
+<span class="sd">        F_pseudo_roi (torch.Tensor): (B, N, C)</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        F_lidar_weighted (torch.Tensor): (B, N, C)</span>
+<span class="sd">        F_pseudo_weighted (torch.Tensor): (B, N, C)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># 跨模态 ROI 特征拼接</span>
+    <span class="n">fused_feat</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">F_lidar_roi</span><span class="p">,</span> <span class="n">F_pseudo_roi</span><span class="p">],</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span>
+    <span class="p">)</span>  <span class="c1"># (B, N, 2C)</span>
+
+    <span class="c1"># 生成 ROI 注意力权重</span>
+    <span class="n">attn_weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attention_fc</span><span class="p">(</span><span class="n">fused_feat</span><span class="p">)</span>  <span class="c1"># (B, N, C)</span>
+    <span class="n">attn_weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="p">(</span><span class="n">attn_weight</span><span class="p">)</span>
+
+    <span class="c1"># ROI 级特征加权</span>
+    <span class="n">F_lidar_weighted</span> <span class="o">=</span> <span class="n">F_lidar_roi</span> <span class="o">*</span> <span class="n">attn_weight</span>
+    <span class="n">F_pseudo_weighted</span> <span class="o">=</span> <span class="n">F_pseudo_roi</span> <span class="o">*</span> <span class="n">attn_weight</span>
+
+    <span class="k">return</span> <span class="n">F_lidar_weighted</span><span class="p">,</span> <span class="n">F_pseudo_weighted</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><hr />
+<h3 id="roi_feature_concat">roi_feature_concat<a class="headerlink" href="#roi_feature_concat" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="fusionside.operator.roi_feature_concat"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="fusionside.operator.roi_feature_concat.roi_feature_concat" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">roi_feature_concat</span><span class="p">(</span><span class="n">lidar_roi_features</span><span class="p">,</span> <span class="n">pseudo_roi_features</span><span class="p">)</span></code>
+
+<a href="#fusionside.operator.roi_feature_concat.roi_feature_concat" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>ROI 特征拼接算子（ROI Feature Concat Operator）。</p>
+<p>该算子用于在 ROI 级别对来自 LiDAR 与伪点云的特征进行通道维拼接，
+将两种模态的 ROI 特征组合为统一的联合特征表示。</p>
+<p>该算子不包含任何可学习参数，
+仅执行确定性的特征拼接操作，
+用于为后续融合全连接算子（FC）提供结构一致的输入。</p>
+<hr />
+<p>Args:
+    lidar_roi_features: (B, R, C)
+        LiDAR ROI 特征张量。
+    pseudo_roi_features: (B, R, C)
+        Pseudo ROI 特征张量。</p>
+<hr />
+<p>Returns:
+    fused_roi_features: (B, R, 2C)
+        拼接后的 ROI 级融合特征张量。
+        其中：
+        - B 为 batch size
+        - R 为 ROI 数量
+        - 2C 为拼接后的特征维度</p>
+
+            <details class="quote">
+              <summary>Source code in <code>fusionside\operator\roi_feature_concat.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">library</span><span class="o">.</span><span class="n">custom_op</span><span class="p">(</span>
+    <span class="s2">&quot;mpcf_ops::roi_feature_concat&quot;</span><span class="p">,</span>
+    <span class="n">mutates_args</span><span class="o">=</span><span class="p">[]</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">roi_feature_concat</span><span class="p">(</span>
+    <span class="n">lidar_roi_features</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">pseudo_roi_features</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    ROI 特征拼接算子（ROI Feature Concat Operator）。</span>
+
+<span class="sd">    该算子用于在 ROI 级别对来自 LiDAR 与伪点云的特征进行通道维拼接，</span>
+<span class="sd">    将两种模态的 ROI 特征组合为统一的联合特征表示。</span>
+
+<span class="sd">    该算子不包含任何可学习参数，</span>
+<span class="sd">    仅执行确定性的特征拼接操作，</span>
+<span class="sd">    用于为后续融合全连接算子（FC）提供结构一致的输入。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    Args:</span>
+<span class="sd">        lidar_roi_features: (B, R, C)</span>
+<span class="sd">            LiDAR ROI 特征张量。</span>
+<span class="sd">        pseudo_roi_features: (B, R, C)</span>
+<span class="sd">            Pseudo ROI 特征张量。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    Returns:</span>
+<span class="sd">        fused_roi_features: (B, R, 2C)</span>
+<span class="sd">            拼接后的 ROI 级融合特征张量。</span>
+<span class="sd">            其中：</span>
+<span class="sd">            - B 为 batch size</span>
+<span class="sd">            - R 为 ROI 数量</span>
+<span class="sd">            - 2C 为拼接后的特征维度</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># 在通道维进行拼接（最后一维）</span>
+    <span class="n">fused_roi_features</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">lidar_roi_features</span><span class="p">,</span> <span class="n">pseudo_roi_features</span><span class="p">],</span>
+        <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">fused_roi_features</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><hr />
+<h3 id="roifeaturefusionfclayer">ROIFeatureFusionFCLayer<a class="headerlink" href="#roifeaturefusionfclayer" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="fusionside.network.ROIFeatureFusionFCLayer"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer" class="doc doc-heading">
+            <code>ROIFeatureFusionFCLayer</code>
+
+
+<a href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="torch.nn.Module">Module</span></code></p>
+
+
+        <p>ROI Feature Fusion FC Module（ROI 融合全连接算子）。</p>
+<p>该模块用于对拼接后的跨模态 ROI 特征进行线性映射与语义压缩，
+通过可学习的全连接层，显式建模 LiDAR 与伪点云特征之间的加权关系，
+从而生成统一、紧凑且具有判别性的融合特征表示。</p>
+<p>该算子接收来自特征拼接算子（Concat）的联合 ROI 特征作为输入，
+是 RA-Fusion 阶段中完成跨模态特征融合的最后一步。</p>
+<p>本模块属于 <strong>可学习算子</strong>，其参数在训练过程中根据监督信号更新。</p>
+<hr />
+<h5 id="fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_1">结构说明（按顺序）<a class="headerlink" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_1" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Linear 映射（2C → C_out）</strong></li>
+<li>对拼接后的跨模态 ROI 特征进行线性变换，
+     学习不同模态特征之间的加权组合关系。</li>
+<li><strong>非线性激活（ReLU）</strong></li>
+<li>提升融合特征的非线性表达能力，
+     增强不同语义维度之间的交互。</li>
+</ol>
+<hr />
+<h5 id="fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_2">输入<a class="headerlink" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_2" title="Permanent link">&para;</a></h5>
+<p>Args:
+    fused_roi_features (torch.Tensor):
+        拼接后的 ROI 级跨模态特征张量，shape 为 <strong>(B, R, 2C)</strong>
+        - B：batch size
+        - R：ROI 数量
+        - 2C：拼接后的特征维度</p>
+<hr />
+<h5 id="fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_3">输出<a class="headerlink" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_3" title="Permanent link">&para;</a></h5>
+<p>Returns:
+    torch.Tensor:
+        融合后的 ROI 特征张量，shape 为 <strong>(B, R, C_out)</strong>
+        - C_out 为融合后的特征维度</p>
+<hr />
+<h5 id="fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_4">模块用途<a class="headerlink" href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer--_4" title="Permanent link">&para;</a></h5>
+<ul>
+<li>对跨模态拼接特征进行语义融合与维度压缩</li>
+<li>学习 LiDAR 与伪点云特征之间的加权组合关系</li>
+<li>输出统一的 ROI 级融合特征表示</li>
+<li>属于 RA-Fusion 阶段中的 <strong>融合完成算子</strong></li>
+</ul>
+
+              <details class="quote">
+                <summary>Source code in <code>fusionside\network\ROIFeatureFusionFCLayer.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ROIFeatureFusionFCLayer</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    ROI Feature Fusion FC Module（ROI 融合全连接算子）。</span>
+
+<span class="sd">    该模块用于对拼接后的跨模态 ROI 特征进行线性映射与语义压缩，</span>
+<span class="sd">    通过可学习的全连接层，显式建模 LiDAR 与伪点云特征之间的加权关系，</span>
+<span class="sd">    从而生成统一、紧凑且具有判别性的融合特征表示。</span>
+
+<span class="sd">    该算子接收来自特征拼接算子（Concat）的联合 ROI 特征作为输入，</span>
+<span class="sd">    是 RA-Fusion 阶段中完成跨模态特征融合的最后一步。</span>
+
+<span class="sd">    本模块属于 **可学习算子**，其参数在训练过程中根据监督信号更新。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 结构说明（按顺序）</span>
+<span class="sd">    1. **Linear 映射（2C → C_out）**</span>
+<span class="sd">       - 对拼接后的跨模态 ROI 特征进行线性变换，</span>
+<span class="sd">         学习不同模态特征之间的加权组合关系。</span>
+<span class="sd">    2. **非线性激活（ReLU）**</span>
+<span class="sd">       - 提升融合特征的非线性表达能力，</span>
+<span class="sd">         增强不同语义维度之间的交互。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输入</span>
+<span class="sd">    Args:</span>
+<span class="sd">        fused_roi_features (torch.Tensor):</span>
+<span class="sd">            拼接后的 ROI 级跨模态特征张量，shape 为 **(B, R, 2C)**</span>
+<span class="sd">            - B：batch size</span>
+<span class="sd">            - R：ROI 数量</span>
+<span class="sd">            - 2C：拼接后的特征维度</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输出</span>
+<span class="sd">    Returns:</span>
+<span class="sd">        torch.Tensor:</span>
+<span class="sd">            融合后的 ROI 特征张量，shape 为 **(B, R, C_out)**</span>
+<span class="sd">            - C_out 为融合后的特征维度</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 模块用途</span>
+<span class="sd">    - 对跨模态拼接特征进行语义融合与维度压缩</span>
+<span class="sd">    - 学习 LiDAR 与伪点云特征之间的加权组合关系</span>
+<span class="sd">    - 输出统一的 ROI 级融合特征表示</span>
+<span class="sd">    - 属于 RA-Fusion 阶段中的 **融合完成算子**</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">in_feat_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">out_feat_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">in_feat_dim</span><span class="p">,</span> <span class="n">out_feat_dim</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">act</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(</span><span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fused_roi_features</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Args:</span>
+<span class="sd">            fused_roi_features (torch.Tensor): (B, R, 2C)</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            fused_roi_features (torch.Tensor): (B, R, C_out)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="n">fused_roi_features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">fused_roi_features</span><span class="p">)</span>
+        <span class="n">fused_roi_features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">act</span><span class="p">(</span><span class="n">fused_roi_features</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">fused_roi_features</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer.forward" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">forward</span><span class="p">(</span><span class="n">fused_roi_features</span><span class="p">)</span></code>
+
+<a href="#fusionside.network.ROIFeatureFusionFCLayer.ROIFeatureFusionFCLayer.forward" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>fused_roi_features</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(B, R, 2C)</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+<b><code>fused_roi_features</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(B, R, C_out)</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>fusionside\network\ROIFeatureFusionFCLayer.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fused_roi_features</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Args:</span>
+<span class="sd">        fused_roi_features (torch.Tensor): (B, R, 2C)</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        fused_roi_features (torch.Tensor): (B, R, C_out)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">fused_roi_features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">fused_roi_features</span><span class="p">)</span>
+    <span class="n">fused_roi_features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">act</span><span class="p">(</span><span class="n">fused_roi_features</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">fused_roi_features</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../lidarside/" class="btn btn-neutral float-left" title="点云侧算子（LiDAR Side）"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../framework/" class="btn btn-neutral float-right" title="MPCF 融合框架">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../lidarside/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../framework/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

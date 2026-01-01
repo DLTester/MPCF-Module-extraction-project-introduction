@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="None" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>MPCF 融合算子框架文档</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="assets/_mkdocstrings.css" rel="stylesheet" />
+        <link href="css/overrides.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "\u6587\u6863\u9996\u9875";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="." class="icon icon-home"> MPCF 融合算子框架文档
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">文档首页</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#_1">融合流程阶段划分</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#_2">文档说明</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#_3">文档导航（快速跳转）</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="imageside/">图像侧算子（Image Side）</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="lidarside/">点云侧算子（LiDAR Side）</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="fusionside/">融合侧算子（Fusion Side）</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="framework/">MPCF 融合框架</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href=".">MPCF 融合算子框架文档</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">文档首页</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="mpcf">MPCF 融合算子框架文档（算子级重构版）<a class="headerlink" href="#mpcf" title="Permanent link">&para;</a></h1>
+<p>本文档展示了基于 <strong>算子（operator）+ 层（network）</strong> 方式重构的 <strong>MPCF（Multi-Phase Cross-modal Fusion）</strong> 融合框架。<br />
+该框架以 <strong>LiDAR 点云与图像伪点云的 ROI 级跨模态融合</strong> 为核心目标，将完整融合流程拆解为结构清晰、职责单一、可复用的算子与网络模块。</p>
+<p>整个融合流程不依赖具体 2D / 3D 检测器实现，<br />
+点云特征提取与伪点云生成通过 <strong>接口（interface）</strong> 解耦，可灵活替换不同实现。</p>
+<hr />
+<h2 id="_1">融合流程阶段划分<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>当前 MPCF 算子框架主要包括以下三个逻辑阶段：</p>
+<ul>
+<li>
+<p><strong>LiDAR Side（点云侧）</strong><br />
+  从原始点云出发，生成 3D proposals / ROIs，并提取 ROI 级点云特征。</p>
+</li>
+<li>
+<p><strong>Image Side（图像 / 伪点云侧）</strong><br />
+  由图像生成伪点云，并在 LiDAR ROI 约束下构建对应的 ROI 级伪点云特征。</p>
+</li>
+<li>
+<p><strong>Fusion Side（融合侧）</strong><br />
+  在 ROI 级别对 LiDAR 特征与伪点云特征进行对齐、注意力建模与特征融合，输出最终融合特征。</p>
+</li>
+</ul>
+<hr />
+<h2 id="_2">文档说明<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<ul>
+<li>所有算子与网络模块均通过 <strong><code>mkdocstrings</code></strong> 从源代码 docstring 自动生成文档  </li>
+<li>函数形式算子（<code>torch.ops.mpcf_ops.*</code>）与层形式算子（<code>nn.Module</code>）在文档中明确区分  </li>
+<li>接口与 simple 实现用于演示完整融合流程的可运行性  </li>
+</ul>
+<hr />
+<h2 id="_3">文档导航（快速跳转）<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="imageside/">图像侧算子（Image Side）</a></li>
+<li><a href="lidarside/">点云侧算子（LiDAR Side）</a></li>
+<li><a href="fusionside/">融合侧算子（Fusion Side）</a></li>
+<li><a href="framework/">融合框架（Framework）</a></li>
+</ul>
+<hr />
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="imageside/" class="btn btn-neutral float-right" title="图像侧算子（Image Side）">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+    
+      <span><a href="imageside/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-01-01 10:16:31.668755+00:00
+-->

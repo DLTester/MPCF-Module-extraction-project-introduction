@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>图像侧算子（Image Side） - MPCF 融合算子框架文档</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet" />
+        <link href="../css/overrides.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "\u56fe\u50cf\u4fa7\u7b97\u5b50\uff08Image Side\uff09";
+        var mkdocs_page_input_path = "imageside.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> MPCF 融合算子框架文档
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">文档首页</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">图像侧算子（Image Side）</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#_1">本阶段包含的算子</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#1-pseudoroicropoperator">1. PseudoROICropOperator</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#2-pseudofeatureencodingoperator">2. PseudoFeatureEncodingOperator</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#_2">算子在整体流程中的位置</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#api">API 文档</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#pseudoroicropoperator">PseudoROICropOperator</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#imageside.network.PseudoROICropOperator">PseudoROICropOperator</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#imageside.network.PseudoROICropOperator.PseudoROICrop">PseudoROICrop</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_1">结构说明（按顺序）</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_2">输入</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_3">输出</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_4">模块用途</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#imageside.network.PseudoROICropOperator.PseudoROICrop.forward">forward</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#pseudofeatureencodingoperator">PseudoFeatureEncodingOperator</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#imageside.operator.PseudoFeatureEncodingOperator">PseudoFeatureEncodingOperator</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#imageside.operator.PseudoFeatureEncodingOperator.pseudo_feature_encoding">pseudo_feature_encoding</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../lidarside/">点云侧算子（LiDAR Side）</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../fusionside/">融合侧算子（Fusion Side）</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../framework/">MPCF 融合框架</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">MPCF 融合算子框架文档</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">图像侧算子（Image Side）</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="image-side">Image Side（图像 / 伪点云侧）<a class="headerlink" href="#image-side" title="Permanent link">&para;</a></h1>
+<p>本阶段的作用是 <strong>将图像信息转换为可与 LiDAR ROI 对齐的伪点云特征表示</strong>，<br />
+并在 LiDAR 分支生成的 ROI 约束下，构建 <strong>ROI 级伪点云特征</strong>，为后续跨模态融合提供输入。</p>
+<p>Image Side 不直接依赖具体的 2D 检测器或深度网络实现，<br />
+图像 → 伪点云的过程通过接口解耦，可灵活替换不同方法。</p>
+<hr />
+<h2 id="_1">本阶段包含的算子<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<h3 id="1-pseudoroicropoperator">1. <strong>PseudoROICropOperator</strong><a class="headerlink" href="#1-pseudoroicropoperator" title="Permanent link">&para;</a></h3>
+<p>在 LiDAR 分支生成的 3D ROIs 约束下，对伪点云进行 <strong>ROI 级空间裁剪</strong>，<br />
+从全局伪点云中提取与每个 LiDAR ROI 一一对应的局部伪点云点集。</p>
+<ul>
+<li>输入：伪点云 + LiDAR ROIs  </li>
+<li>输出：ROI 级伪点云点集列表  </li>
+</ul>
+<hr />
+<h3 id="2-pseudofeatureencodingoperator">2. <strong>PseudoFeatureEncodingOperator</strong><a class="headerlink" href="#2-pseudofeatureencodingoperator" title="Permanent link">&para;</a></h3>
+<p>对裁剪后的 <strong>ROI 内伪点云点集</strong> 进行特征编码，<br />
+将不规则的点级表示转换为 <strong>ROI 级伪点云特征张量</strong>，<br />
+以便与 LiDAR ROI 特征进行对齐与融合。</p>
+<ul>
+<li>输入：ROI 级伪点云点集  </li>
+<li>输出：ROI 级伪点云特征  </li>
+</ul>
+<hr />
+<h2 id="_2">算子在整体流程中的位置<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>Image Side 位于 MPCF 融合流程的 <strong>伪模态构建阶段</strong>：</p>
+<ul>
+<li>不参与 2D / 3D 检测结果生成  </li>
+<li>仅负责构建 <strong>与 LiDAR ROI 几何对齐的伪点云特征</strong></li>
+<li>输出直接送入 Fusion Side 进行跨模态融合  </li>
+</ul>
+<hr />
+<h2 id="api">API 文档<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<h3 id="pseudoroicropoperator">PseudoROICropOperator<a class="headerlink" href="#pseudoroicropoperator" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="imageside.network.PseudoROICropOperator"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="imageside.network.PseudoROICropOperator.PseudoROICrop" class="doc doc-heading">
+            <code>PseudoROICrop</code>
+
+
+<a href="#imageside.network.PseudoROICropOperator.PseudoROICrop" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="torch.nn.Module">Module</span></code></p>
+
+
+        <p>PseudoROICrop 模块（MPCF 融合流程中的伪点云 ROI 裁剪算子）。</p>
+<p>该模块以 LiDAR 分支生成的 ROIs 为几何约束，
+对由图像或深度信息生成的伪点云（Pseudo Point Cloud）进行 ROI 级裁剪，
+从而获得与 LiDAR ROI 一一对应的伪点云局部区域。</p>
+<p>通过在 ROI 级别对伪点云进行空间裁剪，
+可以显著减少全局伪点云噪声的干扰，
+并保证后续跨模态融合过程在几何对齐的前提下进行。</p>
+<p>本模块在整体结构中作为 <strong>伪点云分支的关键中间算子</strong>，
+虽然不直接引入新的可学习卷积参数，
+但其输出结构与后续伪点云特征编码与融合层强相关，
+因此在算子框架中被抽象为 <strong>层（Layer）形式</strong>。</p>
+<hr />
+<h5 id="imageside.network.PseudoROICropOperator.PseudoROICrop--_1">结构说明（按顺序）<a class="headerlink" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_1" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>ROI 几何约束</strong></li>
+<li>使用 LiDAR 分支生成的 3D ROIs 作为裁剪参考。</li>
+<li><strong>空间范围裁剪</strong></li>
+<li>根据 ROI 的中心位置、尺寸与朝向，对伪点云进行空间筛选。</li>
+<li><strong>ROI 内点集组织</strong></li>
+<li>将裁剪后的伪点云点集组织为 ROI 级输入结构。</li>
+</ol>
+<hr />
+<h5 id="imageside.network.PseudoROICropOperator.PseudoROICrop--_2">输入<a class="headerlink" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_2" title="Permanent link">&para;</a></h5>
+<p>Args:
+    pseudo_points (torch.Tensor):
+        伪点云张量，shape 为 <strong>(N, C)</strong>，
+        每个点包含空间坐标及附加语义信息。
+    rois (torch.Tensor):
+        ROI 张量，shape 为 <strong>(B, M, 8)</strong>，
+        格式为 [batch_idx, x, y, z, dx, dy, dz, yaw]。</p>
+<hr />
+<h5 id="imageside.network.PseudoROICropOperator.PseudoROICrop--_3">输出<a class="headerlink" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_3" title="Permanent link">&para;</a></h5>
+<p>Returns:
+    list[torch.Tensor]:
+        裁剪后的伪点云 ROI 列表，
+        列表长度为 B×M，每个元素对应一个 ROI 内的伪点云点集。</p>
+<hr />
+<h5 id="imageside.network.PseudoROICropOperator.PseudoROICrop--_4">模块用途<a class="headerlink" href="#imageside.network.PseudoROICropOperator.PseudoROICrop--_4" title="Permanent link">&para;</a></h5>
+<ul>
+<li>在伪点云分支中引入 ROI 级几何约束</li>
+<li>保证伪点云与 LiDAR ROI 在空间上的一一对应</li>
+<li>为后续伪点云特征编码与跨模态融合提供干净、对齐的输入</li>
+<li>属于 MPCF 融合流程中的 <strong>伪模态对齐算子</strong></li>
+</ul>
+
+              <details class="quote">
+                <summary>Source code in <code>imageside\network\PseudoROICropOperator.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">  5</span>
+<span class="normal">  6</span>
+<span class="normal">  7</span>
+<span class="normal">  8</span>
+<span class="normal">  9</span>
+<span class="normal"> 10</span>
+<span class="normal"> 11</span>
+<span class="normal"> 12</span>
+<span class="normal"> 13</span>
+<span class="normal"> 14</span>
+<span class="normal"> 15</span>
+<span class="normal"> 16</span>
+<span class="normal"> 17</span>
+<span class="normal"> 18</span>
+<span class="normal"> 19</span>
+<span class="normal"> 20</span>
+<span class="normal"> 21</span>
+<span class="normal"> 22</span>
+<span class="normal"> 23</span>
+<span class="normal"> 24</span>
+<span class="normal"> 25</span>
+<span class="normal"> 26</span>
+<span class="normal"> 27</span>
+<span class="normal"> 28</span>
+<span class="normal"> 29</span>
+<span class="normal"> 30</span>
+<span class="normal"> 31</span>
+<span class="normal"> 32</span>
+<span class="normal"> 33</span>
+<span class="normal"> 34</span>
+<span class="normal"> 35</span>
+<span class="normal"> 36</span>
+<span class="normal"> 37</span>
+<span class="normal"> 38</span>
+<span class="normal"> 39</span>
+<span class="normal"> 40</span>
+<span class="normal"> 41</span>
+<span class="normal"> 42</span>
+<span class="normal"> 43</span>
+<span class="normal"> 44</span>
+<span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">PseudoROICrop</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    PseudoROICrop 模块（MPCF 融合流程中的伪点云 ROI 裁剪算子）。</span>
+
+<span class="sd">    该模块以 LiDAR 分支生成的 ROIs 为几何约束，</span>
+<span class="sd">    对由图像或深度信息生成的伪点云（Pseudo Point Cloud）进行 ROI 级裁剪，</span>
+<span class="sd">    从而获得与 LiDAR ROI 一一对应的伪点云局部区域。</span>
+
+<span class="sd">    通过在 ROI 级别对伪点云进行空间裁剪，</span>
+<span class="sd">    可以显著减少全局伪点云噪声的干扰，</span>
+<span class="sd">    并保证后续跨模态融合过程在几何对齐的前提下进行。</span>
+
+<span class="sd">    本模块在整体结构中作为 **伪点云分支的关键中间算子**，</span>
+<span class="sd">    虽然不直接引入新的可学习卷积参数，</span>
+<span class="sd">    但其输出结构与后续伪点云特征编码与融合层强相关，</span>
+<span class="sd">    因此在算子框架中被抽象为 **层（Layer）形式**。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 结构说明（按顺序）</span>
+<span class="sd">    1. **ROI 几何约束**</span>
+<span class="sd">       - 使用 LiDAR 分支生成的 3D ROIs 作为裁剪参考。</span>
+<span class="sd">    2. **空间范围裁剪**</span>
+<span class="sd">       - 根据 ROI 的中心位置、尺寸与朝向，对伪点云进行空间筛选。</span>
+<span class="sd">    3. **ROI 内点集组织**</span>
+<span class="sd">       - 将裁剪后的伪点云点集组织为 ROI 级输入结构。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输入</span>
+<span class="sd">    Args:</span>
+<span class="sd">        pseudo_points (torch.Tensor):</span>
+<span class="sd">            伪点云张量，shape 为 **(N, C)**，</span>
+<span class="sd">            每个点包含空间坐标及附加语义信息。</span>
+<span class="sd">        rois (torch.Tensor):</span>
+<span class="sd">            ROI 张量，shape 为 **(B, M, 8)**，</span>
+<span class="sd">            格式为 [batch_idx, x, y, z, dx, dy, dz, yaw]。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 输出</span>
+<span class="sd">    Returns:</span>
+<span class="sd">        list[torch.Tensor]:</span>
+<span class="sd">            裁剪后的伪点云 ROI 列表，</span>
+<span class="sd">            列表长度为 B×M，每个元素对应一个 ROI 内的伪点云点集。</span>
+
+<span class="sd">    ---</span>
+<span class="sd">    ### 模块用途</span>
+<span class="sd">    - 在伪点云分支中引入 ROI 级几何约束</span>
+<span class="sd">    - 保证伪点云与 LiDAR ROI 在空间上的一一对应</span>
+<span class="sd">    - 为后续伪点云特征编码与跨模态融合提供干净、对齐的输入</span>
+<span class="sd">    - 属于 MPCF 融合流程中的 **伪模态对齐算子**</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">pseudo_points</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>  <span class="c1"># (N, C), 前 3 维是 xyz</span>
+        <span class="n">rois</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>            <span class="c1"># (B, M, 8)</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Args:</span>
+<span class="sd">            pseudo_points (Tensor): (N, C), [x, y, z, ...]</span>
+<span class="sd">            rois (Tensor): (B, M, 8),</span>
+<span class="sd">                [batch_idx, x, y, z, dx, dy, dz, yaw]</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            list[Tensor]:</span>
+<span class="sd">                长度 B×M，每个元素是一个 ROI 内的伪点云点集</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="k">assert</span> <span class="n">pseudo_points</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">pseudo_points</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span>
+        <span class="k">assert</span> <span class="n">rois</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">rois</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+
+        <span class="n">xyz</span> <span class="o">=</span> <span class="n">pseudo_points</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># (N, 3)</span>
+
+        <span class="n">B</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">rois</span><span class="o">.</span><span class="n">shape</span>
+        <span class="n">roi_points_list</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">B</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="p">):</span>
+                <span class="n">roi</span> <span class="o">=</span> <span class="n">rois</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">m</span><span class="p">]</span>
+
+                <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">cz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span>
+                <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">dz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span>
+
+                <span class="c1"># 轴对齐 box 边界</span>
+                <span class="n">x_min</span> <span class="o">=</span> <span class="n">cx</span> <span class="o">-</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">x_max</span> <span class="o">=</span> <span class="n">cx</span> <span class="o">+</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">y_min</span> <span class="o">=</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">y_max</span> <span class="o">=</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">z_min</span> <span class="o">=</span> <span class="n">cz</span> <span class="o">-</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span>
+                <span class="n">z_max</span> <span class="o">=</span> <span class="n">cz</span> <span class="o">+</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span>
+
+                <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">x_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">x_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                    <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">y_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">y_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                    <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">z_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">z_max</span><span class="p">)</span>
+                <span class="p">)</span>
+
+                <span class="n">roi_points</span> <span class="o">=</span> <span class="n">pseudo_points</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+                <span class="n">roi_points_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">roi_points</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">roi_points_list</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="imageside.network.PseudoROICropOperator.PseudoROICrop.forward" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">forward</span><span class="p">(</span><span class="n">pseudo_points</span><span class="p">,</span> <span class="n">rois</span><span class="p">)</span></code>
+
+<a href="#imageside.network.PseudoROICropOperator.PseudoROICrop.forward" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>pseudo_points</code></b>
+                  (<code>Tensor</code>)
+              –
+              <div class="doc-md-description">
+                <p>(N, C), [x, y, z, ...]</p>
+              </div>
+            </li>
+            <li>
+              <b><code>rois</code></b>
+                  (<code>Tensor</code>)
+              –
+              <div class="doc-md-description">
+                <p>(B, M, 8),
+[batch_idx, x, y, z, dx, dy, dz, yaw]</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+                  <code>list</code>
+              –
+              <div class="doc-md-description">
+                <p>list[Tensor]:
+长度 B×M，每个元素是一个 ROI 内的伪点云点集</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>imageside\network\PseudoROICropOperator.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">pseudo_points</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>  <span class="c1"># (N, C), 前 3 维是 xyz</span>
+    <span class="n">rois</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>            <span class="c1"># (B, M, 8)</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Args:</span>
+<span class="sd">        pseudo_points (Tensor): (N, C), [x, y, z, ...]</span>
+<span class="sd">        rois (Tensor): (B, M, 8),</span>
+<span class="sd">            [batch_idx, x, y, z, dx, dy, dz, yaw]</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        list[Tensor]:</span>
+<span class="sd">            长度 B×M，每个元素是一个 ROI 内的伪点云点集</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">assert</span> <span class="n">pseudo_points</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">pseudo_points</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span>
+    <span class="k">assert</span> <span class="n">rois</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">rois</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+
+    <span class="n">xyz</span> <span class="o">=</span> <span class="n">pseudo_points</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># (N, 3)</span>
+
+    <span class="n">B</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">rois</span><span class="o">.</span><span class="n">shape</span>
+    <span class="n">roi_points_list</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">B</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="p">):</span>
+            <span class="n">roi</span> <span class="o">=</span> <span class="n">rois</span><span class="p">[</span><span class="n">b</span><span class="p">,</span> <span class="n">m</span><span class="p">]</span>
+
+            <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">cz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span>
+            <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">dz</span> <span class="o">=</span> <span class="n">roi</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span>
+
+            <span class="c1"># 轴对齐 box 边界</span>
+            <span class="n">x_min</span> <span class="o">=</span> <span class="n">cx</span> <span class="o">-</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">x_max</span> <span class="o">=</span> <span class="n">cx</span> <span class="o">+</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">y_min</span> <span class="o">=</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">y_max</span> <span class="o">=</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">z_min</span> <span class="o">=</span> <span class="n">cz</span> <span class="o">-</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span>
+            <span class="n">z_max</span> <span class="o">=</span> <span class="n">cz</span> <span class="o">+</span> <span class="n">dz</span> <span class="o">/</span> <span class="mi">2</span>
+
+            <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">x_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">x_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">y_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">y_max</span><span class="p">)</span> <span class="o">&amp;</span>
+                <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">z_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">xyz</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">z_max</span><span class="p">)</span>
+            <span class="p">)</span>
+
+            <span class="n">roi_points</span> <span class="o">=</span> <span class="n">pseudo_points</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+            <span class="n">roi_points_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">roi_points</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">roi_points_list</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div><hr />
+<h3 id="pseudofeatureencodingoperator">PseudoFeatureEncodingOperator<a class="headerlink" href="#pseudofeatureencodingoperator" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="imageside.operator.PseudoFeatureEncodingOperator"></a>
+    <div class="doc doc-contents first">
+
+
+
+  <div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="imageside.operator.PseudoFeatureEncodingOperator.pseudo_feature_encoding" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">pseudo_feature_encoding</span><span class="p">(</span><span class="n">roi_pseudo_points</span><span class="p">,</span> <span class="n">roi_indices</span><span class="p">,</span> <span class="n">use_xyz</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+
+<a href="#imageside.operator.PseudoFeatureEncodingOperator.pseudo_feature_encoding" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>对裁剪后的伪点云 ROI 点集执行特征编码操作，
+将不规则的点级表示转换为 ROI 级伪点云特征张量。</p>
+<p>该算子不包含任何可学习参数，
+仅执行确定性的特征选择、拼接与组织操作，
+用于为后续跨模态融合算子提供结构一致的输入。</p>
+
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Parameters:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+              <b><code>roi_pseudo_points</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(N, C)
+ROI 内伪点云点集，格式为 [x, y, z, f1, f2, ...]。</p>
+              </div>
+            </li>
+            <li>
+              <b><code>roi_indices</code></b>
+                  (<code><span title="torch.Tensor">Tensor</span></code>)
+              –
+              <div class="doc-md-description">
+                <p>(N,)
+每个点所属的 ROI 索引，用于将点聚合到对应 ROI。</p>
+              </div>
+            </li>
+            <li>
+              <b><code>use_xyz</code></b>
+                  (<code>bool</code>, default:
+                      <code>True</code>
+)
+              –
+              <div class="doc-md-description">
+                <p>bool
+是否在编码特征中保留 xyz 坐标。</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="field-list">
+  <colgroup>
+    <col class="field-name" />
+    <col class="field-body" />
+  </colgroup>
+  <tbody valign="top">
+    <tr class="field">
+      <th class="field-name">Returns:</th>
+      <td class="field-body">
+        <ul class="first simple">
+            <li>
+<b><code>roi_pseudo_features</code></b>(                  <code><span title="torch.Tensor">Tensor</span></code>
+)              –
+              <div class="doc-md-description">
+                <p>(R, C_out)
+ROI 级伪点云特征张量，
+R 为 ROI 数量，C_out 为编码后的特征维度。</p>
+              </div>
+            </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+            <details class="quote">
+              <summary>Source code in <code>imageside\operator\PseudoFeatureEncodingOperator.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@torch</span><span class="o">.</span><span class="n">library</span><span class="o">.</span><span class="n">custom_op</span><span class="p">(</span>
+    <span class="s2">&quot;mpcf_ops::pseudo_feature_encoding&quot;</span><span class="p">,</span>
+    <span class="n">mutates_args</span><span class="o">=</span><span class="p">[]</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">pseudo_feature_encoding</span><span class="p">(</span>
+    <span class="n">roi_pseudo_points</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">roi_indices</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">use_xyz</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    对裁剪后的伪点云 ROI 点集执行特征编码操作，</span>
+<span class="sd">    将不规则的点级表示转换为 ROI 级伪点云特征张量。</span>
+
+<span class="sd">    该算子不包含任何可学习参数，</span>
+<span class="sd">    仅执行确定性的特征选择、拼接与组织操作，</span>
+<span class="sd">    用于为后续跨模态融合算子提供结构一致的输入。</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        roi_pseudo_points: (N, C)</span>
+<span class="sd">            ROI 内伪点云点集，格式为 [x, y, z, f1, f2, ...]。</span>
+<span class="sd">        roi_indices: (N,)</span>
+<span class="sd">            每个点所属的 ROI 索引，用于将点聚合到对应 ROI。</span>
+<span class="sd">        use_xyz: bool</span>
+<span class="sd">            是否在编码特征中保留 xyz 坐标。</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        roi_pseudo_features: (R, C_out)</span>
+<span class="sd">            ROI 级伪点云特征张量，</span>
+<span class="sd">            R 为 ROI 数量，C_out 为编码后的特征维度。</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">assert</span> <span class="n">roi_pseudo_points</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">roi_pseudo_points</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">,</span> \
+        <span class="s2">&quot;roi_pseudo_points must have shape (N, C) with C &gt;= 3&quot;</span>
+    <span class="k">assert</span> <span class="n">roi_indices</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">roi_indices</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">roi_pseudo_points</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> \
+        <span class="s2">&quot;roi_indices must have shape (N,)&quot;</span>
+
+    <span class="n">device</span> <span class="o">=</span> <span class="n">roi_pseudo_points</span><span class="o">.</span><span class="n">device</span>
+    <span class="n">dtype</span> <span class="o">=</span> <span class="n">roi_pseudo_points</span><span class="o">.</span><span class="n">dtype</span>
+
+    <span class="n">num_rois</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">roi_indices</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">())</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">roi_indices</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">num_rois</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="n">roi_pseudo_points</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+
+    <span class="n">roi_features</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">roi_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_rois</span><span class="p">):</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">roi_indices</span> <span class="o">==</span> <span class="n">roi_id</span>
+        <span class="n">pts</span> <span class="o">=</span> <span class="n">roi_pseudo_points</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">pts</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">roi_features</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
+                    <span class="p">(</span><span class="n">roi_pseudo_points</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">),),</span>
+                    <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
+                    <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">continue</span>
+
+        <span class="n">features</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="c1"># ---------- xyz 特征 ----------</span>
+        <span class="k">if</span> <span class="n">use_xyz</span><span class="p">:</span>
+            <span class="n">features</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pts</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">])</span>
+
+        <span class="c1"># ---------- 其余伪点云属性 ----------</span>
+        <span class="k">if</span> <span class="n">pts</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">features</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pts</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">:])</span>
+
+        <span class="n">roi_feat</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="c1"># ---------- 简单池化（平均） ----------</span>
+        <span class="n">roi_feat</span> <span class="o">=</span> <span class="n">roi_feat</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">roi_features</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">roi_feat</span><span class="p">)</span>
+
+    <span class="n">roi_pseudo_features</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">roi_features</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">roi_pseudo_features</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href=".." class="btn btn-neutral float-left" title="文档首页"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../lidarside/" class="btn btn-neutral float-right" title="点云侧算子（LiDAR Side）">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href=".." style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../lidarside/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
